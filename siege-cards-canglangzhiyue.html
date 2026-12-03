@@ -208,7 +208,18 @@ async function loadPayload(onProgress, onRetry, onStage) {
     return { D: pc.D, fromCache: true, ver: null };
   }
   if (onStage) onStage('正在下载数据...');
-  var text = await fetchPayload(onProgress, onRetry);
+  // 2026-12-03: 优先 CDN (版本文件里的 cdn 字段, jsDelivr 精确 commit), 失败/超时回退源站
+  var text = null;
+  if (ver && ver.cdn) {
+    try {
+      if (onStage) onStage('正在从加速节点下载数据...');
+      text = await fetchPayload(onProgress, null, ver.cdn, 25000);
+    } catch (e) {
+      text = null;
+      if (onStage) onStage('加速节点不可用, 回退源站下载...');
+    }
+  }
+  if (text === null) text = await fetchPayload(onProgress, onRetry);
   if (ver && ver.sig) idbSet(_CACHE_KEY, { sig: ver.sig, data: text, ts: Date.now() });
   return { D: JSON.parse(text), fromCache: false, ver: ver };
 }
