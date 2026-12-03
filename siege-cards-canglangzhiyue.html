@@ -125,12 +125,22 @@ function fmtPct(loaded, total) {
   return s;
 }
 
-async function fetchPayload(onProgress, onRetry) {
+async function fetchPayload(onProgress, onRetry, srcUrl, timeoutMs) {
   // 2026-10-15: 网络中断自动重试 (最多 3 次, 间隔 1s/2s/4s); HTTP 错误码不重试
+  // 2026-12-03: srcUrl 支持 CDN 加速地址 (jsDelivr 精确 commit); 超时抛出 TIMEOUT 供上层回退
   var lastErr = null;
+  var url = srcUrl || (_DATA_URL + '?t=' + Date.now());
   for (var attempt = 1; attempt <= 3; attempt++) {
+    var ctrl = null, timer = null;
     try {
-      var r = await fetch(_DATA_URL + '?t=' + Date.now(), { cache: 'no-store' });
+      var opts = { cache: 'no-store' };
+      if (timeoutMs && typeof AbortController !== 'undefined') {
+        ctrl = new AbortController();
+        opts.signal = ctrl.signal;
+        timer = setTimeout(function() { try { ctrl.abort(); } catch (e) {} }, timeoutMs);
+      }
+      var r = await fetch(url, opts);
+      if (timer) { clearTimeout(timer); timer = null; }
       if (!r.ok) throw new Error('HTTP ' + r.status);
       var total = parseInt(r.headers.get('Content-Length') || '0', 10);
       var chunks = [];
@@ -150,8 +160,10 @@ async function fetchPayload(onProgress, onRetry) {
       for (var i = 0; i < chunks.length; i++) { all.set(chunks[i], o); o += chunks[i].length; }
       return new TextDecoder().decode(all);   // v3.1: 返回密文原文, 由 loadPayload 统一解析与缓存
     } catch (e) {
+      if (timer) { clearTimeout(timer); timer = null; }
       lastErr = e;
       if (String(e).indexOf('HTTP') === 0) throw e;
+      if ((e && e.name) === 'AbortError') throw new Error('TIMEOUT');
       if (attempt < 3) {
         if (onRetry) onRetry(attempt);
         await new Promise(function(res) { setTimeout(res, 1000 * attempt); });
