@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>据点防守符文卡片 · 公会总览(线上)</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; overflow: hidden; }
+body { background: #1a1a2e; color: #e0e0e0; font-family: "Microsoft YaHei", "Segoe UI", sans-serif;
+  display: flex; flex-direction: column; }
+.hub-bar { flex: 0 0 auto; display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  padding: 10px 18px; background: #16162a; border-bottom: 1px solid rgba(255,215,0,0.25);
+  box-shadow: 0 2px 12px rgba(0,0,0,0.5); z-index: 10; }
+.hub-title { font-size: 17px; font-weight: bold; color: #ffd700; text-shadow: 0 0 10px rgba(255,215,0,0.3);
+  white-space: nowrap; display: flex; align-items: center; gap: 8px; }
+.hub-title .hub-dot { width: 9px; height: 9px; border-radius: 50%; background: #4caf50;
+  box-shadow: 0 0 8px rgba(76,175,80,0.8); animation: pulse 2s ease-in-out infinite; }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+.hub-tabs { flex: 1 1 auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.hub-btn { background: rgba(255,215,0,0.10); color: #d8c99b; border: 1px solid rgba(255,215,0,0.25);
+  border-radius: 8px; padding: 6px 14px; font-size: 14px; font-family: inherit; cursor: pointer;
+  white-space: nowrap; transition: all 0.18s; }
+.hub-btn:hover { background: rgba(255,215,0,0.22); color: #ffd700; border-color: rgba(255,215,0,0.5); }
+.hub-btn.active { background: #ffd700; color: #1a1a2e; border-color: #ffd700;
+  box-shadow: 0 0 12px rgba(255,215,0,0.45); font-weight: bold; }
+.hub-btn .g-main { color: #ff9800; font-size: 11px; margin-left: 4px; }
+.hub-btn.active .g-main { color: #7a5a00; }
+.hub-actions { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.hub-hint { color: #8b96a5; font-size: 11px; white-space: nowrap; }
+.hub-out { background: rgba(255,215,0,0.10); color: #d8c99b; border: 1px solid rgba(255,215,0,0.3);
+  border-radius: 8px; padding: 6px 12px; font-size: 13px; cursor: pointer; transition: all 0.18s; font-family: inherit; }
+.hub-out:hover { background: rgba(255,215,0,0.2); color: #ffd700; }
+.hub-frame-wrap { flex: 1 1 auto; position: relative; min-height: 0; }
+#gframe { width: 100%; height: 100%; border: none; display: block; background: #1a1a2e; }
+.hub-loading { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 12px;
+  align-items: center; justify-content: center; background: rgba(26,26,46,0.96); z-index: 5;
+  transition: opacity 0.3s; }
+.hub-loading.hidden { opacity: 0; pointer-events: none; }
+.hub-spin { width: 34px; height: 34px; border: 3px solid rgba(255,215,0,0.18);
+  border-top-color: #ffd700; border-radius: 50%; animation: hubspin 0.8s linear infinite; }
+@keyframes hubspin { to { transform: rotate(360deg); } }
+.hub-loading .hub-load-txt { font-size: 14px; color: #d8c99b; letter-spacing: 1px; }
+@media (max-width: 760px) { .hub-hint { display: none; } .hub-title { font-size: 15px; } }
+</style>
+</head>
+<body>
+  <div class="hub-bar">
+    <div class="hub-title"><span class="hub-dot"></span>据点防守符文卡片 · 公会总览</div>
+    <div class="hub-tabs" id="hubTabs"></div>
+    <div class="hub-actions">
+      <span class="hub-hint">首次进入需输入该公会访问密码 · 最新一期</span>
+      <button class="hub-out" id="btnNewTab" title="当前公会页面在新窗口打开">↗ 新窗口</button>
+    </div>
+  </div>
+  <div class="hub-frame-wrap">
+    <div class="hub-loading" id="hubLoading">
+      <div class="hub-spin"></div>
+      <div class="hub-load-txt" id="hubLoadTxt">正在加载公会页面…</div>
+    </div>
+    <iframe id="gframe" name="gframe"></iframe>
+  </div>
+<script>
+(function () {
+  'use strict';
+  var LS_KEY = 'siege_hub_online_guild';
+  var GUILDS = [
+    { name: '梦蝶幽谷', file: 'siege-cards-encrypted.html', main: true },
+    { name: '杭帮菜', file: 'siege-cards-hangbangcai.html' },
+    { name: '陌上人如玉', file: 'siege-cards-moshangrenruyu.html' },
+    { name: '隐仙·不上班', file: 'siege-cards-yinxian.html' },
+    { name: '苍狼之月', file: 'siege-cards-canglangzhiyue.html' },
+    { name: '空山新雨', file: 'siege-cards-kongshanxinyu.html' }
+  ];
+  var tabsEl = document.getElementById('hubTabs');
+  var frame = document.getElementById('gframe');
+  var loadingEl = document.getElementById('hubLoading');
+  var loadTxt = document.getElementById('hubLoadTxt');
+  var current = null;
+
+  function buildTabs() {
+    tabsEl.innerHTML = '';
+    GUILDS.forEach(function (g) {
+      var b = document.createElement('button');
+      b.className = 'hub-btn' + (g === current ? ' active' : '');
+      b.textContent = g.name;
+      if (g.main) { var s = document.createElement('span'); s.className = 'g-main'; s.textContent = '主'; b.appendChild(s); }
+      b.id = 'hub-tab-' + g.name;
+      b.addEventListener('click', function () { select(g); });
+      tabsEl.appendChild(b);
+    });
+  }
+  function select(g) {
+    if (!g || g === current) return;
+    current = g;
+    try { localStorage.setItem(LS_KEY, g.name); } catch (e) {}
+    buildTabs();
+    loadingEl.classList.remove('hidden');
+    loadTxt.textContent = '正在加载 ' + g.name + ' 页面…';
+    frame.src = g.file;
+  }
+  frame.addEventListener('load', function () {
+    if (frame.src && frame.src !== 'about:blank') loadingEl.classList.add('hidden');
+  });
+  document.getElementById('btnNewTab').addEventListener('click', function () {
+    if (current) window.open(current.file, '_blank');
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    var n = parseInt(e.key, 10);
+    if (n >= 1 && n <= GUILDS.length) select(GUILDS[n - 1]);
+  });
+  var pick = GUILDS[0];
+  try {
+    var saved = localStorage.getItem(LS_KEY);
+    if (saved) { GUILDS.some(function (g) { if (g.name === saved) { pick = g; return true; } return false; }); }
+  } catch (e) {}
+  select(pick);
+})();
+</script>
+</body>
+</html>
