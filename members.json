@@ -1,13 +1,20 @@
 {
-  "version": 2,
-  "members": [
-    {
-      "id": "admin",
-      "name": "管理者",
-      "wizId": 21047154,
-      "wechat": "sjj-123",
-      "guilds": ["梦蝶幽谷", "陌上人如玉", "苍狼之月", "杭帮菜", "隐仙"],
-      "admin": true
-    }
-  ]
+ "version": 2,
+ "members": [
+  {
+   "id": "admin",
+   "name": "管理者",
+   "wizId": 21047154,
+   "guilds": [
+    "梦蝶幽谷",
+    "陌上人如玉",
+    "苍狼之月",
+    "杭帮菜",
+    "隐仙"
+   ],
+   "admin": true,
+   "wechat": "sjj-123",
+   "openid": "oAusA7OAE4O4OvRpJ4Mo5Xu3ovKM"
+  }
+ ]
 }
