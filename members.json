@@ -15,6 +15,49 @@
    "admin": true,
    "wechat": "sjj-123",
    "openid": "oAusA7OAE4O4OvRpJ4Mo5Xu3ovKM"
+  },
+  {
+   "id": "u1797671764182",
+   "name": "拉师傅",
+   "wizId": 0,
+   "guilds": [
+    "苍狼之月",
+    "杭帮菜"
+   ],
+   "admin": false,
+   "openid": "oAusA7DGG7t2NepjCZCt6CV4HHVE"
+  },
+  {
+   "id": "u1797669710481",
+   "name": "挤挤",
+   "wizId": 0,
+   "guilds": [
+    "梦蝶幽谷",
+    "隐仙"
+   ],
+   "admin": false,
+   "openid": "oAusA7AhAoMmfVuRDDDmaxIvRjGI"
+  },
+  {
+   "id": "u1797669430030",
+   "name": "吸光章鱼求暗奥",
+   "wizId": 0,
+   "guilds": [
+    "梦蝶幽谷"
+   ],
+   "admin": false,
+   "openid": "oAusA7GBboow0xAazVp0f7wqKsTw"
+  },
+  {
+   "id": "u1797669425770",
+   "name": "老鬼",
+   "wizId": 0,
+   "guilds": [
+    "梦蝶幽谷",
+    "陌上人如玉"
+   ],
+   "admin": false,
+   "openid": "oAusA7PDYKJVdRdtTlZCw8sN1Riw"
   }
  ]
 }
