@@ -58,6 +58,26 @@
    ],
    "admin": false,
    "openid": "oAusA7PDYKJVdRdtTlZCw8sN1Riw"
+  },
+  {
+   "id": "u1797909762893",
+   "name": "摆烂",
+   "wizId": 18879744,
+   "guilds": [
+    "梦蝶幽谷"
+   ],
+   "admin": false,
+   "openid": "oAusA7JLbFuJocCV8r6UqMGlUJgw"
+  },
+  {
+   "id": "u1797909843238",
+   "name": "清欢·",
+   "wizId": 471752,
+   "guilds": [
+    "梦蝶幽谷"
+   ],
+   "admin": false,
+   "openid": "oAusA7MRWxcQsC1R8cz6Uif_QUHQ"
   }
  ]
 }
